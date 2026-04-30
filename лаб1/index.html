@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЛР1: Мій застосунок Варіант 11</title>
+    <link rel="stylesheet" href="styles.css"/>
+    <script src="app.js" defer></script>
+</head>
+<body>
+   <h1>Сервіс чергувань у лабораторії</h1> 
+   <h2>Додати чергування</h2>
+    <div class="container">
+   <form id="createForm">
+   <div>
+        <label for="dateInput">Дата</label>
+        <input id="dateInput" type="date" required>
+        <p class="error" id="dateError"></p>
+    </div>
+    <div>
+        <label for="timeSlotSelect">Час</label>
+        <select id="timeSlotSelect" required>
+            <option value=""></option>
+            <option value="Morning">Ранок</option>
+            <option value="Day">День</option>
+            <option value="Evening">Вечір</option>
+        </select>
+        <p class="error" id="timeSlotError"></p>
+    </div>
+    <div>
+        <label for="userInput">Користувач</label>
+        <input id="userInput" type="text" required>
+        <p class="error" id="userError"></p>
+    </div>
+    <div>
+        <label for="commentInput">Коментар</label>
+        <textarea id="commentInput" rows="4"></textarea>
+        <p class="error" id="commentError"></p>
+    </div>
+    <div>
+        <label for="statusSelect">Статус</label>
+        <select id="statusSelect" required>
+            <option value=""></option>
+            <option value="New">New</option>
+            <option value="InProgress">InProgress</option>
+            <option value="Done">Done</option>
+        </select>
+        <p class="error" id="statusError"></p>
+    </div>
+    <button type="submit">Додати</button>
+    <button type="button" id="resetBtn">Очистити</button>
+   </form>
+<section>
+    <h2>Список чергувань</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Дата</th>
+                <th>Час</th>
+                <th>Користувач</th>
+                <th>Коментар</th>
+                <th>Статус</th>
+                <th>Дії</th>
+            </tr>
+        </thead>   
+        <tbody id="itemsTableBody">
+        </tbody>
+    </table>
+</section>
+</div>
+</body>
+</html>
