@@ -5,14 +5,35 @@ import { ShiftService } from "../services/shift.service";
 const shiftService = new ShiftService();
 
 export class ShiftController {
-  getAll(req: Request, res: Response): void {
+  async getAll(req: Request, res: Response): Promise<void> {
+  const shifts = await shiftService.getAll(req.query);
+
+  res.status(200).json({
+    data: shifts,
+    meta: {
+      count: shifts.length
+    }
+  });
+}
+
+  async getWithUsers(req: Request, res: Response): Promise<void> {
+    const shifts = await shiftService.getWithUsers();
+
     res.status(200).json({
-      items: shiftService.getAll()
+      items: shifts
     });
   }
 
-  getById(req: Request, res: Response): void {
-    const shift = shiftService.getById(String(req.params.id));
+  async getStats(req: Request, res: Response): Promise<void> {
+    const stats = await shiftService.getStats();
+
+    res.status(200).json({
+      items: stats
+    });
+  }
+
+  async getById(req: Request, res: Response): Promise<void> {
+    const shift = await shiftService.getById(String(req.params.id));
 
     if (!shift) {
       throw new AppError(404, "NOT_FOUND", "Shift not found");
@@ -21,14 +42,17 @@ export class ShiftController {
     res.status(200).json(shift);
   }
 
-  create(req: Request, res: Response): void {
-    const shift = shiftService.create(req.body);
+  async create(req: Request, res: Response): Promise<void> {
+    const shift = await shiftService.create(req.body);
 
     res.status(201).json(shift);
   }
 
-  update(req: Request, res: Response): void {
-    const shift = shiftService.update(String(req.params.id), req.body);
+  async update(req: Request, res: Response): Promise<void> {
+    const shift = await shiftService.update(
+      String(req.params.id),
+      req.body
+    );
 
     if (!shift) {
       throw new AppError(404, "NOT_FOUND", "Shift not found");
@@ -37,8 +61,8 @@ export class ShiftController {
     res.status(200).json(shift);
   }
 
-  delete(req: Request, res: Response): void {
-    const deleted = shiftService.delete(String(req.params.id));
+  async delete(req: Request, res: Response): Promise<void> {
+    const deleted = await shiftService.delete(String(req.params.id));
 
     if (!deleted) {
       throw new AppError(404, "NOT_FOUND", "Shift not found");

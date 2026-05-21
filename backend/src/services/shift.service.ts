@@ -1,46 +1,60 @@
-import { v4 as uuidv4 } from "uuid";
 import { CreateShiftDto, UpdateShiftDto } from "../dtos/shift.dto";
 import { Shift } from "../models/shift.model";
-import { shifts } from "../repositories/shift.repository";
+import {
+  createShift,
+  deleteShift,
+  getAllShifts,
+  getShiftById,
+  getShiftsWithUsers,
+  getShiftStats,
+  updateShift
+} from "../repositories/shift.repository";
 
 export class ShiftService {
-  getAll(): Shift[] {
-    return shifts;
+  async getAll(query: any): Promise<Shift[]> {
+  return getAllShifts(query);
+}
+
+  async getWithUsers(): Promise<any[]> {
+    return getShiftsWithUsers();
   }
 
-  getById(id: string): Shift | undefined {
-    return shifts.find(shift => shift.id === id);
+  async getStats(): Promise<any[]> {
+    return getShiftStats();
   }
 
-  create(dto: CreateShiftDto): Shift {
-    const newShift: Shift = {
-      id: uuidv4(),
-      ...dto
-    };
-
-    shifts.push(newShift);
-    return newShift;
+  async getById(id: string): Promise<Shift | undefined> {
+    return getShiftById(id);
   }
 
-  update(id: string, dto: UpdateShiftDto): Shift | null {
-    const shift = shifts.find(shift => shift.id === id);
+  async create(dto: CreateShiftDto): Promise<Shift | undefined> {
+    return createShift(
+      dto.userId,
+      dto.date,
+      dto.time,
+      dto.status,
+      dto.comment ?? ""
+    );
+  }
 
-    if (!shift) {
+  async update(id: string, dto: UpdateShiftDto): Promise<Shift | null> {
+    const current = await getShiftById(id);
+
+    if (!current) {
       return null;
     }
 
-    Object.assign(shift, dto);
-    return shift;
+    return updateShift(
+      id,
+      dto.userId ?? current.userId,
+      dto.date ?? current.date,
+      dto.time ?? current.time,
+      dto.status ?? current.status,
+      dto.comment ?? current.comment ?? ""
+    );
   }
 
-  delete(id: string): boolean {
-    const index = shifts.findIndex(shift => shift.id === id);
-
-    if (index === -1) {
-      return false;
-    }
-
-    shifts.splice(index, 1);
-    return true;
+  async delete(id: string): Promise<boolean> {
+    return deleteShift(id);
   }
 }

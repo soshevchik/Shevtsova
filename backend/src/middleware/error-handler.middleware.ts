@@ -20,6 +20,23 @@ export function errorHandler(
     return;
   }
 
+  if (
+    err &&
+    typeof err === "object" &&
+    "message" in err &&
+    typeof err.message === "string" &&
+    err.message.includes("UNIQUE constraint failed")
+  ) {
+    res.status(409).json({
+      error: {
+        code: "CONFLICT",
+        message: "Resource already exists"
+      }
+    });
+
+    return;
+  }
+
   console.error(err);
 
   res.status(500).json({

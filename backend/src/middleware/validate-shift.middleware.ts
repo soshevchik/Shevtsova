@@ -1,11 +1,28 @@
 import { Request, Response, NextFunction } from "express";
 
-export function validateShift(req: Request, res: Response, next: NextFunction): void {
-  const { date, timeSlot, userName, status, comment } = req.body;
+export function validateShift(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  const { userId, date, time, status, comment } = req.body;
   const errors = [];
 
-  const allowedTimeSlots = ["Morning", "Day", "Evening"];
-  const allowedStatuses = ["New", "InProgress", "Done"];
+  const allowedStatuses = [
+    "planned",
+    "completed",
+    "cancelled"
+  ];
+
+  if (
+    userId === undefined ||
+    typeof userId !== "number"
+  ) {
+    errors.push({
+      field: "userId",
+      message: "UserId is required"
+    });
+  }
 
   if (!date || typeof date !== "string") {
     errors.push({
@@ -14,24 +31,17 @@ export function validateShift(req: Request, res: Response, next: NextFunction): 
     });
   }
 
-  if (!timeSlot || !allowedTimeSlots.includes(timeSlot)) {
+  if (!time || typeof time !== "string") {
     errors.push({
-      field: "timeSlot",
-      message: "TimeSlot must be Morning, Day or Evening"
-    });
-  }
-
-  if (!userName || typeof userName !== "string" || userName.trim().length < 2) {
-    errors.push({
-      field: "userName",
-      message: "UserName must be at least 2 characters"
+      field: "time",
+      message: "Time is required"
     });
   }
 
   if (!status || !allowedStatuses.includes(status)) {
     errors.push({
       field: "status",
-      message: "Status must be New, InProgress or Done"
+      message: "Status must be planned, completed or cancelled"
     });
   }
 

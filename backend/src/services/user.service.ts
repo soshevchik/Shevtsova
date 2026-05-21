@@ -1,49 +1,35 @@
-import { v4 as uuidv4 } from "uuid";
-import { users } from "../repositories/user.repository";
 import { User } from "../models/user.model";
 import { CreateUserDto, UpdateUserDto } from "../dtos/user.dto";
+import {
+  createUser,
+  deleteUser,
+  getAllUsers,
+  getUserById,
+  updateUser
+} from "../repositories/user.repository";
 
 export class UserService {
-  getAll(): User[] {
-    return users;
+  async getAll(): Promise<User[]> {
+    return getAllUsers();
   }
 
-  getById(id: string): User | undefined {
-    return users.find(user => user.id === id);
+  async getById(id: string): Promise<User | undefined> {
+    return getUserById(id);
   }
 
-  create(dto: CreateUserDto): User {
-    const newUser: User = {
-      id: uuidv4(),
-      ...dto
-    };
-
-    users.push(newUser);
-
-    return newUser;
+  async create(dto: CreateUserDto): Promise<User | undefined> {
+    return createUser(dto.email, dto.name);
   }
 
-  update(id: string, dto: UpdateUserDto): User | null {
-    const user = users.find(user => user.id === id);
+ async update(id: string, dto: UpdateUserDto): Promise<User | null> {
+  return updateUser(
+    id,
+    dto.email ?? "",
+    dto.name ?? ""
+  );
+}
 
-    if (!user) {
-      return null;
-    }
-
-    Object.assign(user, dto);
-
-    return user;
-  }
-
-  delete(id: string): boolean {
-    const index = users.findIndex(user => user.id === id);
-
-    if (index === -1) {
-      return false;
-    }
-
-    users.splice(index, 1);
-
-    return true;
+  async delete(id: string): Promise<boolean> {
+    return deleteUser(id);
   }
 }

@@ -1,17 +1,17 @@
-import { ShiftStatus, ShiftTimeSlot } from "../models/shift.model";
+import { ShiftStatus } from "../models/shift.model";
 
 export interface CreateShiftDto {
+  userId: number;
   date: string;
-  timeSlot: ShiftTimeSlot;
-  userName: string;
-  comment?: string;
+  time: string;
   status: ShiftStatus;
+  comment?: string;
 }
 
 export interface UpdateShiftDto {
+  userId?: number;
   date?: string;
-  timeSlot?: ShiftTimeSlot;
-  userName?: string;
-  comment?: string;
+  time?: string;
   status?: ShiftStatus;
+  comment?: string;
 }

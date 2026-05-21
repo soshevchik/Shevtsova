@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS Users (
+  id INTEGER PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  createdAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Shifts (
+  id INTEGER PRIMARY KEY,
+  userId INTEGER NOT NULL,
+  date TEXT NOT NULL,
+  time TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('planned', 'completed', 'cancelled')),
+  comment TEXT,
+  createdAt TEXT NOT NULL,
+  FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS ShiftComments (
+  id INTEGER PRIMARY KEY,
+  shiftId INTEGER NOT NULL,
+  userId INTEGER NOT NULL,
+  comment TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  FOREIGN KEY (shiftId) REFERENCES Shifts(id) ON DELETE CASCADE,
+  FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE RESTRICT
+);

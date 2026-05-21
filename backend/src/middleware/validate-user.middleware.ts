@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 
 export function validateUser(req: Request, res: Response, next: NextFunction): void {
-  const { name, email, role } = req.body;
+  const { name, email } = req.body;
   const errors = [];
 
   if (!name || typeof name !== "string" || name.trim().length < 2) {
@@ -15,13 +15,6 @@ export function validateUser(req: Request, res: Response, next: NextFunction): v
     errors.push({
       field: "email",
       message: "Email must be valid"
-    });
-  }
-
-  if (!role || typeof role !== "string") {
-    errors.push({
-      field: "role",
-      message: "Role is required"
     });
   }
 

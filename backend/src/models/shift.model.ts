@@ -1,11 +1,18 @@
-export type ShiftTimeSlot = "Morning" | "Day" | "Evening";
-export type ShiftStatus = "New" | "InProgress" | "Done";
+export type ShiftStatus = "planned" | "completed" | "cancelled";
 
 export interface Shift {
-  id: string;
+  id: number;
+  userId: number;
   date: string;
-  timeSlot: ShiftTimeSlot;
-  userName: string;
-  comment?: string;
+  time: string;
   status: ShiftStatus;
+  comment?: string;
+  createdAt: string;
+}
+export interface ShiftComment {
+  id: number;
+  shiftId: number;
+  userId: number;
+  comment: string;
+  createdAt: string;
 }
