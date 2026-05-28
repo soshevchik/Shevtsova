@@ -1,5 +1,7 @@
+import { AppError } from "../errors/app-error";
 import { CreateShiftDto, UpdateShiftDto } from "../dtos/shift.dto";
 import { Shift } from "../models/shift.model";
+import { getUserById } from "../repositories/user.repository";
 import {
   createShift,
   deleteShift,
@@ -12,8 +14,8 @@ import {
 
 export class ShiftService {
   async getAll(query: any): Promise<Shift[]> {
-  return getAllShifts(query);
-}
+    return getAllShifts(query);
+  }
 
   async getWithUsers(): Promise<any[]> {
     return getShiftsWithUsers();
@@ -28,6 +30,12 @@ export class ShiftService {
   }
 
   async create(dto: CreateShiftDto): Promise<Shift | undefined> {
+    const user = await getUserById(String(dto.userId));
+
+    if (!user) {
+      throw new AppError(400, "VALIDATION_ERROR", "User with this id does not exist");
+    }
+
     return createShift(
       dto.userId,
       dto.date,
@@ -44,9 +52,16 @@ export class ShiftService {
       return null;
     }
 
+    const userId = dto.userId ?? current.userId;
+    const user = await getUserById(String(userId));
+
+    if (!user) {
+      throw new AppError(400, "VALIDATION_ERROR", "User with this id does not exist");
+    }
+
     return updateShift(
       id,
-      dto.userId ?? current.userId,
+      userId,
       dto.date ?? current.date,
       dto.time ?? current.time,
       dto.status ?? current.status,

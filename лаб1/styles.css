@@ -47,11 +47,11 @@ table{
         margin-top:10px;
     }
 th, td {
-  border: 1px solid #987495;
+  border: 1px solid #b463ad;
   padding: 8px;
 }
 th {
-  background: #d1a9d0;
+  background: #89778d;
 }
 button {
   margin-top: 10px;
@@ -83,3 +83,34 @@ form {
 section {
   flex: 2;
 }
+
+tr:nth-child(1),
+tr:nth-child(3),
+tr:nth-child(5)  {
+  background: hsl(211, 53%, 65%);
+}
+
+tr:nth-child(2),
+tr:nth-child(4),
+tr:nth-child(6)  {
+  background: #d4edda;
+}
+.delbtn{
+  margin-top: 10px;
+  padding: 8px;
+  background: #e207afbf;
+  border: 1px solid #f909d5;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.editBtn{
+  margin-top: 10px;
+  margin-right: 8px;
+  padding: 8px;
+  background: #bc08eebf;
+  border: 1px solid #c108eb;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+

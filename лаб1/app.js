@@ -18,10 +18,13 @@ const timeSlotError = document.getElementById("timeSlotError");
 const userError = document.getElementById("userError");
 const statusError = document.getElementById("statusError");
 
+const submitBtn = form.querySelector('button[type="submit"]');
+
+
 
 function readForm() {
     return {
-        id: nextId++,
+        id: editId ? editId :nextId++,
         date: dateInput.value,
         time: timeSlotSelect.value,
         user: userInput.value.trim(),
@@ -94,7 +97,10 @@ function render() {
             <td>${item.user}</td>
             <td>${item.comment}</td>
             <td>${item.status}</td>
-            <td><button data-id="${item.id}">Видалити</button></td>
+            <td>
+            <button data-id="${item.id}" class=delbtn>Видалити</button>
+            <button data-id = "${item.id}" class="editBtn">Редагувати</button>
+            </td>
         `;
 
         tbody.appendChild(tr);
@@ -111,17 +117,46 @@ form.addEventListener("submit", function(e) {
     const data = readForm();
 
     if (!validate(data)) return;
-
-    addItem(data);
+    if (editId) {
+        items = items.map(item => item.id === editId ? data : item);
+    } 
+    else {
+        addItem(data);
+    }
     render();
     clearForm();
+    editId = null;
+    submitBtn.textContent = "Додати";
 });
 
 resetBtn.addEventListener("click", clearForm);
 
 tbody.addEventListener("click", function(e) {
-    if (e.target.tagName === "BUTTON") {
-        const id = Number(e.target.dataset.id);
+    if (e.target.tagName !== "BUTTON") return;
+
+    const id = Number(e.target.dataset.id);
+
+    if (e.target.classList.contains("editBtn")) {
+        startEdit(id);
+    } else {
         deleteItem(id);
     }
 });
+
+
+
+let editId = null;
+
+function startEdit(id){
+    const item = items.find(i=>i.id===id);
+    if (!item) return;
+    dateInput.value = item.date;
+    timeSlotSelect.value = item.time;
+    userInput.value = item.user;
+    commentInput.value = item.comment;
+    statusSelect.value = item.status;
+    editId = id;
+    submitBtn.textContent = "Зберегти";
+}
+   
+

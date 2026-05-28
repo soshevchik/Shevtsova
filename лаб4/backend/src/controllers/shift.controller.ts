@@ -1,9 +1,7 @@
 import { AppError } from "../errors/app-error";
 import { Request, Response } from "express";
 import { ShiftService } from "../services/shift.service";
-
 const shiftService = new ShiftService();
-
 export class ShiftController {
   async getAll(req: Request, res: Response): Promise<void> {
   const shifts = await shiftService.getAll(req.query);
@@ -47,19 +45,20 @@ export class ShiftController {
 
     res.status(201).json(shift);
   }
-
   async update(req: Request, res: Response): Promise<void> {
-    const shift = await shiftService.update(
-      String(req.params.id),
-      req.body
-    );
+  const shift = await shiftService.update(
+    String(req.params.id),
+    req.body
+  );
 
-    if (!shift) {
-      throw new AppError(404, "NOT_FOUND", "Shift not found");
-    }
-
-    res.status(200).json(shift);
+  if (!shift) {
+    throw new AppError(404, "NOT_FOUND", "Shift not found");
   }
+
+  res.status(200).json(shift);
+}
+
+  
 
   async delete(req: Request, res: Response): Promise<void> {
     const deleted = await shiftService.delete(String(req.params.id));
