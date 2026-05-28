@@ -160,24 +160,47 @@ async function loadShifts(): Promise<void> {
     shifts.forEach((item, index) => {
       const tr = document.createElement("tr");
 
-      tr.innerHTML = `
-        <td>${index + 1}</td>
-        <td>${item.date}</td>
-        <td>${item.time}</td>
-        <td>${item.userId}</td>
-        <td>${item.comment || "—"}</td>
-        <td>${item.status}</td>
-        <td>
-          <button class="editBtn" data-edit-id="${item.id}">
-            Редагувати
-          </button>
+     const numberTd = document.createElement("td");
+numberTd.textContent = String(index + 1);
 
-          <button class="delbtn" data-id="${item.id}">
-            Видалити
-          </button>
-        </td>
-      `;
+const dateTd = document.createElement("td");
+dateTd.textContent = item.date;
 
+const timeTd = document.createElement("td");
+timeTd.textContent = item.time;
+
+const userTd = document.createElement("td");
+userTd.textContent = String(item.userId);
+
+const commentTd = document.createElement("td");
+commentTd.textContent = item.comment || "—";
+
+const statusTd = document.createElement("td");
+statusTd.textContent = item.status;
+
+const actionsTd = document.createElement("td");
+
+const editButton = document.createElement("button");
+editButton.className = "editBtn";
+editButton.dataset.editId = String(item.id);
+editButton.textContent = "Редагувати";
+
+const deleteButton = document.createElement("button");
+deleteButton.className = "delbtn";
+deleteButton.dataset.id = String(item.id);
+deleteButton.textContent = "Видалити";
+
+actionsTd.append(editButton, deleteButton);
+
+tr.append(
+  numberTd,
+  dateTd,
+  timeTd,
+  userTd,
+  commentTd,
+  statusTd,
+  actionsTd
+);
       tbody.appendChild(tr);
     });
 

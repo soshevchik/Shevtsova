@@ -1,18 +1,21 @@
 import { AppError } from "../errors/app-error";
 import { Request, Response } from "express";
 import { ShiftService } from "../services/shift.service";
+import { RequestWithUser } from "../middleware/demo-auth.middleware";
+
 const shiftService = new ShiftService();
+
 export class ShiftController {
   async getAll(req: Request, res: Response): Promise<void> {
-  const shifts = await shiftService.getAll(req.query);
+    const shifts = await shiftService.getAll(req.query);
 
-  res.status(200).json({
-    data: shifts,
-    meta: {
-      count: shifts.length
-    }
-  });
-}
+    res.status(200).json({
+      data: shifts,
+      meta: {
+        count: shifts.length
+      }
+    });
+  }
 
   async getWithUsers(req: Request, res: Response): Promise<void> {
     const shifts = await shiftService.getWithUsers();
@@ -30,10 +33,14 @@ export class ShiftController {
     });
   }
 
-  async getById(req: Request, res: Response): Promise<void> {
+  async getById(req: RequestWithUser, res: Response): Promise<void> {
     const shift = await shiftService.getById(String(req.params.id));
 
     if (!shift) {
+      throw new AppError(404, "NOT_FOUND", "Shift not found");
+    }
+
+    if (shift.userId !== req.user?.id) {
       throw new AppError(404, "NOT_FOUND", "Shift not found");
     }
 
@@ -45,22 +52,41 @@ export class ShiftController {
 
     res.status(201).json(shift);
   }
-  async update(req: Request, res: Response): Promise<void> {
-  const shift = await shiftService.update(
-    String(req.params.id),
-    req.body
-  );
 
-  if (!shift) {
-    throw new AppError(404, "NOT_FOUND", "Shift not found");
+  async update(req: RequestWithUser, res: Response): Promise<void> {
+    const oldShift = await shiftService.getById(String(req.params.id));
+
+    if (!oldShift) {
+      throw new AppError(404, "NOT_FOUND", "Shift not found");
+    }
+
+    if (oldShift.userId !== req.user?.id) {
+      throw new AppError(404, "NOT_FOUND", "Shift not found");
+    }
+
+    const shift = await shiftService.update(
+      String(req.params.id),
+      req.body
+    );
+
+    if (!shift) {
+      throw new AppError(404, "NOT_FOUND", "Shift not found");
+    }
+
+    res.status(200).json(shift);
   }
 
-  res.status(200).json(shift);
-}
+  async delete(req: RequestWithUser, res: Response): Promise<void> {
+    const oldShift = await shiftService.getById(String(req.params.id));
 
-  
+    if (!oldShift) {
+      throw new AppError(404, "NOT_FOUND", "Shift not found");
+    }
 
-  async delete(req: Request, res: Response): Promise<void> {
+    if (oldShift.userId !== req.user?.id) {
+      throw new AppError(404, "NOT_FOUND", "Shift not found");
+    }
+
     const deleted = await shiftService.delete(String(req.params.id));
 
     if (!deleted) {

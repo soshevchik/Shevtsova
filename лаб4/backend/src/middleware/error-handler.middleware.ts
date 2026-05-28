@@ -7,13 +7,14 @@ export function errorHandler(
   res: Response,
   next: NextFunction
 ): void {
+  const isDev = process.env.NODE_ENV !== "production";
 
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       error: {
         code: err.code,
         message: err.message,
-        details: err.details
+        details: isDev ? err.details : undefined
       }
     });
 

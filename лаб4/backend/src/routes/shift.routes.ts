@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { ShiftController } from "../controllers/shift.controller";
 import { validateShift } from "../middleware/validate-shift.middleware";
+import { demoAuth } from "../middleware/demo-auth.middleware";
 
 const router = Router();
 const shiftController = new ShiftController();
@@ -19,6 +20,7 @@ router.get(
 
 router.get(
   "/:id",
+  demoAuth,
   shiftController.getById.bind(shiftController)
 );
 
@@ -30,17 +32,20 @@ router.post(
 
 router.put(
   "/:id",
+  demoAuth,
   validateShift,
   shiftController.update.bind(shiftController)
 );
 
 router.patch(
   "/:id",
+  demoAuth,
   shiftController.update.bind(shiftController)
 );
 
 router.delete(
   "/:id",
+  demoAuth,
   shiftController.delete.bind(shiftController)
 );
 

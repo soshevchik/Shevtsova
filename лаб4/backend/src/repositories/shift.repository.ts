@@ -1,10 +1,6 @@
 import { all, get, run } from "../db/dbClient";
 import { Shift } from "../models/shift.model";
 
-function escapeSqlString(value: string): string {
-  return String(value).replace(/'/g, "''");
-}
-
 export type ShiftListQuery = {
   status?: string;
   userId?: string;
@@ -15,47 +11,54 @@ export type ShiftListQuery = {
 
 export async function getAllShifts(query: ShiftListQuery = {}): Promise<Shift[]> {
   const where: string[] = [];
+  const params: (string | number)[] = [];
 
   if (query.status) {
-    where.push(`status = '${escapeSqlString(query.status)}'`);
+    where.push("status = ?");
+    params.push(query.status);
   }
 
   if (query.userId) {
-    where.push(`userId = ${Number(query.userId)}`);
+    where.push("userId = ?");
+    params.push(Number(query.userId));
   }
 
   const allowedSort = ["id", "date", "time", "status", "createdAt"];
-  const sort = query.sort && allowedSort.includes(query.sort)
-    ? query.sort
-    : "id";
+  const sort =
+    query.sort && allowedSort.includes(query.sort) ? query.sort : "id";
 
   const order = query.order === "asc" ? "ASC" : "DESC";
 
-  const limit = query.limit && Number(query.limit) > 0
-    ? Number(query.limit)
-    : 100;
+  const limit =
+    query.limit && Number(query.limit) > 0 ? Number(query.limit) : 100;
 
-  const whereSql = where.length > 0
-    ? `WHERE ${where.join(" AND ")}`
-    : "";
+  params.push(limit);
 
-  return all<Shift>(`
-    SELECT *
-    FROM Shifts
-    ${whereSql}
-    ORDER BY ${sort} ${order}
-    LIMIT ${limit};
-  `);
+  const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
+
+  return all<Shift>(
+    `
+      SELECT *
+      FROM Shifts
+      ${whereSql}
+      ORDER BY ${sort} ${order}
+      LIMIT ?;
+    `,
+    params
+  );
 }
 
 export async function getShiftById(id: string): Promise<Shift | undefined> {
   const shiftId = Number(id);
 
-  return get<Shift>(`
-    SELECT *
-    FROM Shifts
-    WHERE id = ${shiftId};
-  `);
+  return get<Shift>(
+    `
+      SELECT *
+      FROM Shifts
+      WHERE id = ?;
+    `,
+    [shiftId]
+  );
 }
 
 export async function createShift(
@@ -65,27 +68,22 @@ export async function createShift(
   status: string,
   comment: string
 ): Promise<Shift | undefined> {
-  const safeComment = escapeSqlString(comment);
   const now = new Date().toISOString();
 
-  const result = await run(`
-    INSERT INTO Shifts (
-      userId,
-      date,
-      time,
-      status,
-      comment,
-      createdAt
-    )
-    VALUES (
-      ${userId},
-      '${date}',
-      '${time}',
-      '${status}',
-      '${safeComment}',
-      '${now}'
-    );
-  `);
+  const result = await run(
+    `
+      INSERT INTO Shifts (
+        userId,
+        date,
+        time,
+        status,
+        comment,
+        createdAt
+      )
+      VALUES (?, ?, ?, ?, ?, ?);
+    `,
+    [userId, date, time, status, comment, now]
+  );
 
   return getShiftById(String(result.lastID));
 }
@@ -93,13 +91,17 @@ export async function createShift(
 export async function deleteShift(id: string): Promise<boolean> {
   const shiftId = Number(id);
 
-  const result = await run(`
-    DELETE FROM Shifts
-    WHERE id = ${shiftId};
-  `);
+  const result = await run(
+    `
+      DELETE FROM Shifts
+      WHERE id = ?;
+    `,
+    [shiftId]
+  );
 
   return result.changes > 0;
 }
+
 export async function getShiftsWithUsers(): Promise<any[]> {
   return all(`
     SELECT
@@ -117,6 +119,7 @@ export async function getShiftsWithUsers(): Promise<any[]> {
     ORDER BY Shifts.id DESC;
   `);
 }
+
 export async function getShiftStats(): Promise<any[]> {
   return all(`
     SELECT
@@ -126,8 +129,8 @@ export async function getShiftStats(): Promise<any[]> {
     GROUP BY status
     ORDER BY count DESC;
   `);
-  
 }
+
 export async function updateShift(
   id: string,
   userId: number,
@@ -137,18 +140,20 @@ export async function updateShift(
   comment: string
 ): Promise<Shift | null> {
   const shiftId = Number(id);
-  const safeComment = escapeSqlString(comment);
 
-  const result = await run(`
-    UPDATE Shifts
-    SET
-      userId = ${userId},
-      date = '${date}',
-      time = '${time}',
-      status = '${status}',
-      comment = '${safeComment}'
-    WHERE id = ${shiftId};
-  `);
+  const result = await run(
+    `
+      UPDATE Shifts
+      SET
+        userId = ?,
+        date = ?,
+        time = ?,
+        status = ?,
+        comment = ?
+      WHERE id = ?;
+    `,
+    [userId, date, time, status, comment, shiftId]
+  );
 
   if (result.changes === 0) {
     return null;

@@ -8,6 +8,8 @@ import shiftRoutes from "./routes/shift.routes";
 
 const app = express();
 
+app.disable("x-powered-by");
+
 const allowedOrigins = [
   "http://localhost:5500",
   "http://127.0.0.1:5500",
@@ -32,8 +34,16 @@ app.use(cors({
     callback(new Error("CORS: origin is not allowed"));
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+  allowedHeaders: ["Content-Type", "Authorization", "X-Demo-UserId"]
 }));
+
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+
+  next();
+});
 
 app.use(express.json());
 
