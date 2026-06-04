@@ -10,17 +10,17 @@ router.get("/sqli-search", async (req, res, next) => {
     const sql = `
       SELECT *
       FROM Shifts
-      WHERE comment LIKE '%${q}%'
+      WHERE comment LIKE ?
       ORDER BY id DESC;
     `;
 
-    const rows = await all(sql);
+    const rows = await all(sql, [`%${q}%`]);
 
     res.status(200).json({
       data: rows,
       meta: {
         count: rows.length,
-        warning: "This endpoint intentionally uses string concatenation for SQLi demonstration"
+        protection: "SQL Injection fixed: query uses parameterized SQL"
       }
     });
   } catch (error) {
