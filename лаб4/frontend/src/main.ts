@@ -3,7 +3,12 @@ import "./style.css";
 import {
   createShift,
   deleteShift,
+  getShiftComments,
+  getShiftStats,
   getShifts,
+  getShiftsWithUsers,
+  getStatsSummary,
+  getUsers,
   updateShift
 } from "./apiClient";
 import type { ApiError } from "./dtos";
@@ -14,6 +19,21 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 
   <p id="notice"></p>
   <p id="listStatus"></p>
+
+  <section class="endpoint-panel">
+    <h2>Перевірка API</h2>
+
+    <div class="endpoint-buttons">
+      <button type="button" id="usersBtn">Користувачі</button>
+      <button type="button" id="shiftsBtn">Чергування</button>
+      <button type="button" id="withUsersBtn">Чергування з користувачами</button>
+      <button type="button" id="statsBtn">Статистика чергувань</button>
+      <button type="button" id="commentsBtn">Коментарі</button>
+      <button type="button" id="summaryBtn">Загальна статистика</button>
+    </div>
+
+    <div id="endpointResult"></div>
+  </section>
 
   <div class="container">
     <form id="createForm">
@@ -65,13 +85,13 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <table id="Table">
         <thead>
           <tr>
-            <th class="number">#</th>
-            <th class="data">Дата</th>
-            <th class="time">Час</th>
-            <th class="user">Користувач</th>
-            <th class="comment">Коментар</th>
-            <th class="status">Статус</th>
-            <th class="action">Дії</th>
+            <th>#</th>
+            <th>Дата</th>
+            <th>Час</th>
+            <th>Користувач</th>
+            <th>Коментар</th>
+            <th>Статус</th>
+            <th>Дії</th>
           </tr>
         </thead>   
         <tbody id="itemsTableBody"></tbody>
@@ -83,6 +103,14 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 const form = document.querySelector<HTMLFormElement>("#createForm")!;
 const createBtn = document.querySelector<HTMLButtonElement>("#createBtn")!;
 const resetBtn = document.querySelector<HTMLButtonElement>("#resetBtn")!;
+
+const usersBtn = document.querySelector<HTMLButtonElement>("#usersBtn")!;
+const shiftsBtn = document.querySelector<HTMLButtonElement>("#shiftsBtn")!;
+const withUsersBtn = document.querySelector<HTMLButtonElement>("#withUsersBtn")!;
+const statsBtn = document.querySelector<HTMLButtonElement>("#statsBtn")!;
+const commentsBtn = document.querySelector<HTMLButtonElement>("#commentsBtn")!;
+const summaryBtn = document.querySelector<HTMLButtonElement>("#summaryBtn")!;
+const endpointResult = document.querySelector<HTMLDivElement>("#endpointResult")!;
 
 let editingId: number | null = null;
 
@@ -100,6 +128,70 @@ function showNotice(text: string, isError = false): void {
 
 function setStatus(text: string): void {
   document.querySelector<HTMLParagraphElement>("#listStatus")!.textContent = text;
+}
+
+function showEndpointTable(title: string, data: unknown): void {
+  endpointResult.innerHTML = `<h3>${title}</h3>`;
+
+  const rows = Array.isArray(data) ? data : [data];
+
+  if (!rows.length || rows[0] == null) {
+    endpointResult.innerHTML += "<p>Немає даних</p>";
+    return;
+  }
+
+  const normalizedRows: Record<string, unknown>[] = rows.map((row) => {
+    if (typeof row === "object" && row !== null) {
+      return row as Record<string, unknown>;
+    }
+
+    return { value: row };
+  });
+
+  const keys = Array.from(
+    new Set(normalizedRows.flatMap((row) => Object.keys(row)))
+  );
+
+  let html = "<table border='1'><thead><tr>";
+
+  keys.forEach((key) => {
+    html += `<th>${key}</th>`;
+  });
+
+  html += "</tr></thead><tbody>";
+
+  normalizedRows.forEach((row) => {
+    html += "<tr>";
+
+    keys.forEach((key) => {
+      const value = row[key];
+
+      html += `<td>${
+        value === null || value === undefined
+          ? ""
+          : typeof value === "object"
+            ? JSON.stringify(value)
+            : String(value)
+      }</td>`;
+    });
+
+    html += "</tr>";
+  });
+
+  html += "</tbody></table>";
+  endpointResult.innerHTML += html;
+}
+
+function showEndpointError(title: string, error: unknown): void {
+  const err = error as ApiError;
+
+  showEndpointTable(title, [
+    {
+      status: err.status ?? "unknown",
+      message: err.message ?? "Помилка",
+      details: err.details ?? ""
+    }
+  ]);
 }
 
 function clearErrors(): void {
@@ -160,47 +252,19 @@ async function loadShifts(): Promise<void> {
     shifts.forEach((item, index) => {
       const tr = document.createElement("tr");
 
-     const numberTd = document.createElement("td");
-numberTd.textContent = String(index + 1);
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${item.date}</td>
+        <td>${item.time}</td>
+        <td>${item.userId}</td>
+        <td>${item.comment || "—"}</td>
+        <td>${item.status}</td>
+        <td>
+          <button class="editBtn" data-edit-id="${item.id}">Редагувати</button>
+          <button class="delbtn" data-id="${item.id}">Видалити</button>
+        </td>
+      `;
 
-const dateTd = document.createElement("td");
-dateTd.textContent = item.date;
-
-const timeTd = document.createElement("td");
-timeTd.textContent = item.time;
-
-const userTd = document.createElement("td");
-userTd.textContent = String(item.userId);
-
-const commentTd = document.createElement("td");
-commentTd.textContent = item.comment || "—";
-
-const statusTd = document.createElement("td");
-statusTd.textContent = item.status;
-
-const actionsTd = document.createElement("td");
-
-const editButton = document.createElement("button");
-editButton.className = "editBtn";
-editButton.dataset.editId = String(item.id);
-editButton.textContent = "Редагувати";
-
-const deleteButton = document.createElement("button");
-deleteButton.className = "delbtn";
-deleteButton.dataset.id = String(item.id);
-deleteButton.textContent = "Видалити";
-
-actionsTd.append(editButton, deleteButton);
-
-tr.append(
-  numberTd,
-  dateTd,
-  timeTd,
-  userTd,
-  commentTd,
-  statusTd,
-  actionsTd
-);
       tbody.appendChild(tr);
     });
 
@@ -284,6 +348,95 @@ resetBtn.addEventListener("click", () => {
   editingId = null;
   createBtn.textContent = "Додати";
   showNotice("");
+});
+
+usersBtn.addEventListener("click", async () => {
+  try {
+    showEndpointTable("Користувачі", await getUsers());
+  } catch (error) {
+    showEndpointError("Користувачі", error);
+  }
+});
+
+shiftsBtn.addEventListener("click", async () => {
+  try {
+    showEndpointTable("Список чергувань", await getShifts());
+  } catch (error) {
+    showEndpointError("Список чергувань", error);
+  }
+});
+
+
+
+withUsersBtn.addEventListener("click", async () => {
+  try {
+    showEndpointTable("Чергування з користувачами", await getShiftsWithUsers());
+  } catch (error) {
+    showEndpointError("Чергування з користувачами", error);
+  }
+});
+
+statsBtn.addEventListener("click", async () => {
+  try {
+    showEndpointTable("Статистика чергувань", await getShiftStats());
+  } catch (error) {
+    showEndpointError("Статистика чергувань", error);
+  }
+});
+
+commentsBtn.addEventListener("click", async () => {
+  try {
+    showEndpointTable("Коментарі", await getShiftComments());
+  } catch (error) {
+    showEndpointError("Коментарі", error);
+  }
+});
+
+summaryBtn.addEventListener("click", async () => {
+  try {
+    const result = await getStatsSummary();
+
+    endpointResult.innerHTML = `
+      <h3>Загальна статистика</h3>
+
+      <table border="1">
+        <thead>
+          <tr>
+            <th>Показник</th>
+            <th>Значення</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Користувачів</td>
+            <td>${result.data.usersCount}</td>
+          </tr>
+          <tr>
+            <td>Чергувань</td>
+            <td>${result.data.shiftsCount}</td>
+          </tr>
+          <tr>
+            <td>Коментарів</td>
+            <td>${result.data.commentsCount}</td>
+          </tr>
+          <tr>
+            <td>Запланованих</td>
+            <td>${result.data.plannedShifts}</td>
+          </tr>
+          <tr>
+            <td>Виконаних</td>
+            <td>${result.data.completedShifts}</td>
+          </tr>
+          <tr>
+            <td>Скасованих</td>
+            <td>${result.data.cancelledShifts}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+  } catch (error) {
+    showEndpointError("Загальна статистика", error);
+  }
 });
 
 loadShifts();

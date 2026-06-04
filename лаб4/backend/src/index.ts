@@ -5,6 +5,9 @@ import { errorHandler } from "./middleware/error-handler.middleware";
 import { requestLogger } from "./middleware/request-logger.middleware";
 import userRoutes from "./routes/user.routes";
 import shiftRoutes from "./routes/shift.routes";
+import shiftCommentRoutes from "./routes/shift-comment.routes";
+import statsRoutes from "./routes/stats.routes";
+import demoRoutes from "./routes/demo.routes";
 
 const app = express();
 
@@ -41,7 +44,6 @@ app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
-
   next();
 });
 
@@ -56,6 +58,9 @@ app.get("/health", (req, res) => {
 
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/shifts", shiftRoutes);
+app.use("/api/v1/shift-comments", shiftCommentRoutes);
+app.use("/api/v1/stats", statsRoutes);
+app.use("/api/v1/demo", demoRoutes);
 
 app.use(errorHandler);
 
